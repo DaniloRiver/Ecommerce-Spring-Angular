@@ -20,6 +20,9 @@ public class OrderProductEntity {
     private BigDecimal quantity;
     private BigDecimal price;
     private Integer productId;
+    private String productName;
+    private BigDecimal unitCost;
+    private Boolean stockTaken;
 
     @ManyToOne
     private OrderEntity orderEntity;

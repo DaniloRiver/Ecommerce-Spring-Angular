@@ -25,6 +25,10 @@ public class OrderEntity {
     @Enumerated(value=EnumType.STRING)
     private OrderState orderState;
 
+    private LocalDateTime confirmedAt;
+
+    private String paypalPaymentId;
+
     @ManyToOne
     private UserEntity userEntity;
 

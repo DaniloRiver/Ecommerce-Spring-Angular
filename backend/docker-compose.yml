@@ -1,14 +1,13 @@
-
 services:
   postgres:
-    image: postgres:latest
+    image: postgres:17
     container_name: postgres_db
     environment:
       POSTGRES_USER: danilo
-      POSTGRES_PASSWORD: danilo17
-      POSTGRES_DB: ecommerce_db
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-danilo17}
+      POSTGRES_DB: ecommercedb
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"  # DB_PORT=5433 si el 5432 ya esta ocupado
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
@@ -17,7 +16,7 @@ services:
     container_name: pgadmin4
     environment:
       PGADMIN_DEFAULT_EMAIL: danilo@example.com
-      PGADMIN_DEFAULT_PASSWORD: danilo17
+      PGADMIN_DEFAULT_PASSWORD: ${DB_PASSWORD:-danilo17}
     ports:
       - "8081:80"  # Cambia el puerto local a 8081 para evitar conflictos con 8080
     depends_on:

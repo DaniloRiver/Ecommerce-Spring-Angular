@@ -2,41 +2,34 @@ package com.danilodev.ecommerce.backend.infraestructure.jwt;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.AuthorityUtils;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
-import java.util.List;
-import java.util.stream.Collectors;
 
 import static com.danilodev.ecommerce.backend.infraestructure.jwt.Constants.*;
 
 @Service
 public class JWTGenerator {
-    public String getToken(String username){
-        List<GrantedAuthority> authorityList = AuthorityUtils
-                .commaSeparatedStringToAuthorityList(SecurityContextHolder
-                        .getContext()
-                        .getAuthentication()
-                        .getAuthorities()
-                        .stream()
-                        .findFirst()
-                        .toString()
-                );
+    private final JWTKey jwtKey;
 
+    public JWTGenerator(JWTKey jwtKey) {
+        this.jwtKey = jwtKey;
+    }
+
+    public String getToken(Authentication authentication) {
+        long now = System.currentTimeMillis();
         String token = Jwts
                 .builder()
                 .setId("ecommerce")
-                .setSubject(username)
-                .claim("authorities", authorityList.stream()
-                        .map(GrantedAuthority::getAuthority).collect(Collectors.toList()))
-                .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis()+TOKEN_EXPIRATION_TIME))
-                .signWith(getSignedKey(SUPER_SECRET_KEY), SignatureAlgorithm.HS512)
+                .setSubject(authentication.getName())
+                .claim("authorities", authentication.getAuthorities().stream()
+                        .map(GrantedAuthority::getAuthority).toList())
+                .setIssuedAt(new Date(now))
+                .setExpiration(new Date(now + TOKEN_EXPIRATION_TIME))
+                .signWith(jwtKey.get(), SignatureAlgorithm.HS512)
                 .compact();
-        return "Bearer "+token;
+        return TOKEN_BEARER_PREFIX + token;
     }
-
 }

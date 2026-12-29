@@ -38,7 +38,4 @@ Este módulo proporciona la API RESTful para el proyecto **Ecommerce Spring + An
 
 ##  Instalación y Ejecución
 
-1. Clona el repositorio principal (si aún no lo tienes):
-   ```bash
-   git clone https://github.com/DaniloRiver/Ecommerce-Spring-Angular.git
-   cd Ecommerce-Spring-Angular/backend
+Ver el [README principal](../README.md#instalación).

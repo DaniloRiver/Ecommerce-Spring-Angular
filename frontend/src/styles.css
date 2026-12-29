@@ -1,1 +1,160 @@
-/* You can add global styles to this file, and also import other style files */
+/* Identidad: cuadro vichy y pespunte, del textil de bebe. */
+:root {
+  --tinta: #1f2a5c;
+  --vichy: #a9c8f0;
+  --niebla: #f2f6fc;
+  --mantequilla: #ffcb45;
+  --frambuesa: #c2335f;
+  --linea: #dbe5f4;
+  --display: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+
+  --bs-body-font-family: 'Figtree Variable', system-ui, sans-serif;
+  --bs-body-color: var(--tinta);
+  --bs-body-bg: var(--niebla);
+  --bs-secondary-color: #56608a;
+  --bs-border-color: var(--linea);
+  --bs-link-color: var(--tinta);
+  --bs-link-color-rgb: 31, 42, 92;
+  --bs-link-hover-color-rgb: 58, 86, 176;
+}
+
+body { min-height: 100vh; }
+h1, h2, h3, .h3, .h4, .h5 { font-family: var(--display); font-weight: 700; letter-spacing: -.015em; }
+h1 { text-wrap: balance; }
+.page-title { font-size: clamp(1.75rem, 4vw, 2.5rem); margin-bottom: 1.5rem; }
+.price { font-family: var(--display); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+a:focus-visible, button:focus-visible, .btn:focus-visible,
+.form-control:focus-visible, .form-select:focus-visible { outline: 3px solid #3a56b0; outline-offset: 2px; box-shadow: none; }
+
+/* Botones */
+.btn { border-radius: 999px; font-weight: 600; padding-inline: 1.15rem; }
+.btn-primary {
+  --bs-btn-bg: var(--tinta); --bs-btn-border-color: var(--tinta);
+  --bs-btn-hover-bg: #31408a; --bs-btn-hover-border-color: #31408a;
+  --bs-btn-active-bg: #31408a; --bs-btn-active-border-color: #31408a;
+  --bs-btn-disabled-bg: #8b93b5; --bs-btn-disabled-border-color: #8b93b5;
+}
+.btn-buy {
+  --bs-btn-color: var(--tinta); --bs-btn-bg: var(--mantequilla); --bs-btn-border-color: var(--mantequilla);
+  --bs-btn-hover-color: var(--tinta); --bs-btn-hover-bg: #ffbd14; --bs-btn-hover-border-color: #ffbd14;
+  --bs-btn-active-color: var(--tinta); --bs-btn-active-bg: #ffbd14; --bs-btn-active-border-color: #ffbd14;
+  --bs-btn-disabled-color: var(--tinta); --bs-btn-disabled-bg: #ffe39c; --bs-btn-disabled-border-color: #ffe39c;
+}
+.btn-quiet {
+  --bs-btn-color: var(--tinta); --bs-btn-border-color: var(--linea); --bs-btn-bg: #fff;
+  --bs-btn-hover-color: var(--tinta); --bs-btn-hover-bg: var(--niebla); --bs-btn-hover-border-color: var(--vichy);
+  --bs-btn-active-color: #fff; --bs-btn-active-bg: var(--tinta); --bs-btn-active-border-color: var(--tinta);
+}
+.btn-danger-quiet {
+  --bs-btn-color: var(--frambuesa); --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--frambuesa); --bs-btn-hover-border-color: var(--frambuesa);
+  --bs-btn-active-color: #fff; --bs-btn-active-bg: var(--frambuesa); --bs-btn-active-border-color: var(--frambuesa);
+}
+
+/* Formularios */
+.form-control, .form-select { border-radius: .75rem; padding: .6rem .9rem; border-color: #c5d3ea; color: var(--tinta); background-color: #fff; }
+.form-control:focus, .form-select:focus { border-color: #3a56b0; box-shadow: 0 0 0 .2rem rgba(169, 200, 240, .55); }
+.form-label { font-weight: 600; margin-bottom: .3rem; }
+
+.alert { border-radius: .9rem; border: 0; }
+.alert-danger { background: #fbe9ef; color: #8c1f42; }
+
+/* Cabecera */
+.site-header { background: #fff; border-bottom: 1px solid var(--linea); }
+.site-header .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-block: .85rem; }
+.wordmark { display: flex; align-items: center; gap: .55rem; font: 800 1.5rem var(--display); text-decoration: none; }
+/* broche de mameluco */
+.snap { width: 1.35rem; height: 1.35rem; border-radius: 50%; border: .34rem solid var(--vichy); box-shadow: inset 0 0 0 .14rem var(--tinta); }
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.site-nav a { text-decoration: none; font-weight: 600; padding: .4rem .8rem; border-radius: 999px; }
+.site-nav a:hover, .site-nav a.active { background: var(--niebla); }
+.cart-count { display: inline-block; min-width: 1.5rem; margin-left: .25rem; padding: 0 .35rem; border-radius: 999px; background: var(--mantequilla); text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Vichy y pespunte */
+.vichy {
+  background-color: #fff;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(120, 165, 225, .34) 0 22px, transparent 22px 44px),
+    repeating-linear-gradient(90deg, rgba(120, 165, 225, .34) 0 22px, transparent 22px 44px);
+}
+.stitched { background: #fff; border-radius: 1.5rem; border: 2px dashed #7fa6dd; outline: .6rem solid #fff; }
+
+/* Portada */
+.hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 2.5rem; align-items: center; border-radius: 2rem; padding: clamp(1.25rem, 4vw, 3rem); margin-bottom: 3rem; }
+.hero-copy { padding: clamp(1.25rem, 3vw, 2.25rem); }
+.hero-copy h1 { font-size: clamp(2rem, 4.6vw, 3.4rem); font-weight: 800; line-height: 1.02; }
+.hero-copy p { font-size: 1.1rem; max-width: 32ch; }
+.hero-product { display: block; justify-self: center; width: min(100%, 22rem); background: #fff; border-radius: 999px 999px 1.5rem 1.5rem; padding: 3.75rem 2.5rem 1.25rem; text-align: center; text-decoration: none; }
+.hero-product img { width: 100%; aspect-ratio: 1; object-fit: contain; }
+
+/* Catalogo */
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr)); gap: 2rem 1.25rem; }
+.product { display: flex; flex-direction: column; }
+.product-frame { display: block; background: #fff; border-radius: 1.5rem; padding: 1.25rem; }
+.product-frame:hover { box-shadow: 0 0 0 2px var(--vichy); }
+.product-img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+.product h3 { font-size: 1.15rem; margin: .85rem 0 .15rem; }
+.product h3 a { text-decoration: none; }
+.product-foot { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: auto; }
+.product-foot .price { font-size: 1.3rem; }
+
+/* Detalle */
+.detail { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3rem; align-items: start; }
+.detail .product-frame { padding: 2.5rem; }
+.detail .price { font-size: 2.25rem; }
+
+/* Carrito, pago y pedidos */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: 1.5rem; align-items: start; }
+.sheet { background: #fff; border-radius: 1.5rem; padding: .5rem 1.25rem; }
+.line { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding-block: 1rem; }
+.line + .line { border-top: 1px solid var(--linea); }
+.line-name { flex: 1 1 10rem; font-weight: 600; }
+.thumb { width: 64px; height: 64px; object-fit: contain; background: #fff; border-radius: .75rem; }
+.stepper { display: inline-flex; align-items: center; border: 1px solid #c5d3ea; border-radius: 999px; }
+.stepper button { border: 0; background: none; width: 2.25rem; height: 2.25rem; border-radius: 999px; color: var(--tinta); font-size: 1.2rem; }
+.stepper button:disabled { opacity: .35; }
+.stepper input { width: 3rem; border: 0; background: none; text-align: center; color: var(--tinta); appearance: textfield; }
+.stepper input::-webkit-inner-spin-button { appearance: none; }
+.summary { padding: 1.5rem; margin: .6rem; }
+.total { display: flex; justify-content: space-between; align-items: baseline; }
+.total .price { font-size: 1.75rem; }
+
+.status { padding: .25rem .8rem; border-radius: 999px; font-weight: 600; font-size: .9rem; }
+.status-PENDING { background: #fff0c2; color: #6b4a00; }
+.status-CONFIRMED { background: #d9f2e3; color: #17603a; }
+.status-CANCELLED { background: #fbe9ef; color: #8c1f42; }
+
+.empty { border-radius: 2rem; padding: 2.5rem 1rem; }
+.empty > div { max-width: 26rem; margin-inline: auto; padding: 2rem; text-align: center; }
+
+/* Acceso y registro */
+.auth { display: grid; grid-template-columns: 1fr 1.1fr; background: #fff; border-radius: 2rem; overflow: hidden; }
+.auth-aside { display: grid; place-items: center; padding: 2rem; }
+.auth-aside > div { padding: 1.75rem; max-width: 18rem; }
+.auth-form { padding: clamp(1.5rem, 4vw, 3rem); }
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
+.field-grid .wide { grid-column: 1 / -1; }
+
+/* Administracion */
+.admin-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
+.panel { background: #fff; border-radius: 1.5rem; padding: 1.5rem; }
+.panel .table { margin-bottom: 0; --bs-table-bg: transparent; --bs-table-color: var(--tinta); }
+.form-narrow { max-width: 32rem; }
+
+@media (max-width: 767.98px) {
+  .hero, .detail, .split, .auth { grid-template-columns: minmax(0, 1fr); }
+  .hero { gap: 1.5rem; }
+  .auth-aside { display: none; }
+  .field-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.panel .table .form-select { min-width: 13.5rem; }
+
+/* Cifras de ventas y contabilidad */
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.figures > div { background: #fff; border-radius: 1.25rem; padding: 1rem 1.25rem; }
+.figures span { display: block; color: var(--bs-secondary-color); }
+.figures strong { font-size: 1.6rem; }
+.negative { color: var(--frambuesa); }
+@media (max-width: 991.98px) { .split.split-wide { grid-template-columns: minmax(0, 1fr); } }

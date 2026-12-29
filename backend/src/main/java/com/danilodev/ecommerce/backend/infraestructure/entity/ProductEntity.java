@@ -23,6 +23,8 @@ public class ProductEntity {
     private String description;
     private String urlImage;
     private BigDecimal price;
+    private BigDecimal cost;
+    private Integer stock;
 
     @CreationTimestamp
     private LocalDateTime dateCreated;
