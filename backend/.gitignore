@@ -1,9 +1,21 @@
-<<<<<<< HEAD
 HELP.md
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+
+# Secretos locales
+application-local.properties
+
+# Imagenes subidas en ejecucion (solo se versionan las iniciales)
+uploads/*
+!uploads/default.jpg
+!uploads/biberon.jpg
+!uploads/carrito.png
+!uploads/gancho.jpg
+!uploads/mameluco.jpg
+!uploads/silla.jpg
+!uploads/demo-*.png
 
 ### STS ###
 .apt_generated
@@ -32,47 +44,6 @@ build/
 
 ### VS Code ###
 .vscode/
-=======
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
-# Compiled output
-/dist
-/tmp
-/out-tsc
-/bazel-out
-
-# Node
-/node_modules
-npm-debug.log
-yarn-error.log
-
-# IDEs and editors
-.idea/
-.project
-.classpath
-.c9/
-*.launch
-.settings/
-*.sublime-workspace
-
-# Visual Studio Code
-.vscode/*
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-.history/*
-
-# Miscellaneous
-/.angular/cache
-.sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-
-# System files
-.DS_Store
-Thumbs.db
->>>>>>> c67251f5a71b543a2262d9a14957277be840dc5b
+# Credenciales del administrador local
+admin-de-prueba.local.txt

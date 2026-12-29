@@ -1,95 +1,109 @@
 package com.danilodev.ecommerce.backend.infraestructure.rest;
 
-import com.danilodev.ecommerce.backend.domain.model.DataPayment;
+import com.danilodev.ecommerce.backend.application.OrderService;
+import com.danilodev.ecommerce.backend.domain.exception.NotFoundException;
+import com.danilodev.ecommerce.backend.domain.exception.OutOfStockException;
+import com.danilodev.ecommerce.backend.domain.model.Order;
+import com.danilodev.ecommerce.backend.domain.model.OrderState;
 import com.danilodev.ecommerce.backend.domain.model.UrlPaypalResponse;
+import com.danilodev.ecommerce.backend.infraestructure.dto.PaymentRequest;
 import com.danilodev.ecommerce.backend.infraestructure.service.PaypalService;
 import com.paypal.api.payments.Links;
 import com.paypal.api.payments.Payment;
 import com.paypal.base.rest.PayPalRESTException;
-import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.view.RedirectView;
 
+@Slf4j
 @RestController
-@AllArgsConstructor
-@CrossOrigin(origins = "http://localhost:4200")
 @RequestMapping("/api/v1/payment")
 public class PaypalController {
     private final PaypalService paypalService;
-    private final String SUCCESS_URL = "http://localhost:8085/api/v1/payment/success";
-    private final String CANCEL_URL = "http://localhost:8085/api/v1/payment/cancel";
+    private final OrderService orderService;
+    private final CurrentUser currentUser;
+    private final String backendUrl;
+    private final String frontendUrl;
+    private final String currency;
 
+    public PaypalController(PaypalService paypalService, OrderService orderService, CurrentUser currentUser,
+                            @Value("${app.backend-url}") String backendUrl,
+                            @Value("${app.frontend-url}") String frontendUrl,
+                            @Value("${app.currency}") String currency) {
+        this.paypalService = paypalService;
+        this.orderService = orderService;
+        this.currentUser = currentUser;
+        this.backendUrl = backendUrl;
+        this.frontendUrl = frontendUrl;
+        this.currency = currency;
+    }
 
-
-
+    /** El importe sale del pedido guardado, nunca del cliente. */
     @PostMapping
-    public UrlPaypalResponse createPayment(@RequestBody DataPayment dataPayment){
+    public UrlPaypalResponse createPayment(@RequestBody PaymentRequest request, Authentication authentication) {
+        Order order = orderService.findById(request.orderId());
+        currentUser.requireOwnerOrAdmin(authentication, order.getUserId());
+        if (order.getOrderState() != OrderState.PENDING) {
+            throw new IllegalArgumentException("El pedido no esta pendiente de pago");
+        }
+        orderService.checkStock(order);
         try {
             Payment payment = paypalService.createPayment(
-                    Double.valueOf(dataPayment.getAmount()),
-                    dataPayment.getCurrency(),
-                    dataPayment.getMethod(),
-                    "SALE",
-                    dataPayment.getDescription(),
-                    CANCEL_URL,
-                    SUCCESS_URL
-            );
-            for(Links links:payment.getLinks()){
-                if(links.getRel().equals("approval_url")){
-                    return new UrlPaypalResponse( links.getHref());
+                    order.getTotalOrderPrice(),
+                    currency,
+                    "Pedido " + order.getId(),
+                    backendUrl + "/api/v1/payment/cancel",
+                    backendUrl + "/api/v1/payment/success");
+            for (Links link : payment.getLinks()) {
+                if (link.getRel().equals("approval_url")) {
+                    orderService.assignPaypalPayment(order.getId(), payment.getId());
+                    return new UrlPaypalResponse(link.getHref());
                 }
             }
-
         } catch (PayPalRESTException e) {
-            throw new RuntimeException(e);
+            log.error("Error al crear el pago del pedido {}", order.getId(), e);
         }
-        return new UrlPaypalResponse("http://localhost:4200");
-
+        throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "PayPal no pudo iniciar el pago");
     }
 
     @GetMapping("/success")
-    public RedirectView paymentSuccess(
-            @RequestParam("paymentId") String paymentId,
-            @RequestParam("PayerID") String payerId
-    ){
+    public RedirectView paymentSuccess(@RequestParam("paymentId") String paymentId,
+                                       @RequestParam("PayerID") String payerId) {
         try {
-            Payment payment = paypalService.executePayment(paymentId, payerId);
-            if(payment.getState().equals("approved")){
-                return new RedirectView("http://localhost:4200/payment/success");
-//                return new RedirectView("http://localhost:4200");
-
+            Order order = orderService.findByPaypalPaymentId(paymentId);
+            if (order.getOrderState() == OrderState.PENDING) {
+                // Primero se confirma (reserva existencias) y despues se cobra: sin stock no hay cargo
+                orderService.updateState(order.getId(), OrderState.CONFIRMED);
+                boolean charged = false;
+                try {
+                    charged = "approved".equals(paypalService.executePayment(paymentId, payerId).getState());
+                } finally {
+                    if (!charged) {
+                        orderService.updateState(order.getId(), OrderState.PENDING);
+                    }
+                }
+                if (charged) {
+                    return redirect("/payment/success?orderId=" + order.getId());
+                }
+            } else if (order.getOrderState() == OrderState.CONFIRMED) {
+                return redirect("/payment/success?orderId=" + order.getId());
             }
-        } catch (PayPalRESTException e) {
-            throw new RuntimeException(e);
+        } catch (NotFoundException | OutOfStockException | PayPalRESTException e) {
+            log.error("No se pudo completar el pago {}", paymentId, e);
         }
-        return new RedirectView("http://localhost:4200");
+        return redirect("/payment/error");
     }
 
     @GetMapping("/cancel")
-    public RedirectView paymentCancel(){
-        return new RedirectView("http://localhost:4200");
+    public RedirectView paymentCancel() {
+        return redirect("/payment/cancel");
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    private RedirectView redirect(String path) {
+        return new RedirectView(frontendUrl + path);
+    }
 }

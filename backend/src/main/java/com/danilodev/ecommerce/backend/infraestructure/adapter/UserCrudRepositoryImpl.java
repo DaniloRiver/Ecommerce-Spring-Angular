@@ -3,6 +3,7 @@ package com.danilodev.ecommerce.backend.infraestructure.adapter;
 import com.danilodev.ecommerce.backend.domain.model.User;
 import com.danilodev.ecommerce.backend.domain.port.IUserRepository;
 import com.danilodev.ecommerce.backend.infraestructure.mapper.UserMapper;
+import com.danilodev.ecommerce.backend.domain.exception.NotFoundException;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -24,13 +25,14 @@ public class UserCrudRepositoryImpl implements IUserRepository {
     @Override
     public User findByEmail(String email) {
         return  userMapper.toUser( iUserCrudRepository.findByEmail(email).orElseThrow(
-                ()->new RuntimeException("User with email: "+email+"not found.")
+                ()->new NotFoundException("User with email: "+email+"not found.")
         ) );
     }
 
     @Override
     public User findById(Integer id) {
-        return userMapper.toUser(iUserCrudRepository.findById(id).get());
+        return userMapper.toUser(iUserCrudRepository.findById(id).orElseThrow(
+                () -> new NotFoundException("Usuario no encontrado: " + id)));
     }
 
 

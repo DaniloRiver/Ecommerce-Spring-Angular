@@ -1,5 +1,6 @@
 package com.danilodev.ecommerce.backend.domain.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -11,11 +12,14 @@ import java.util.List;
 public class Order {
     private Integer id;
     private LocalDateTime dateCreated;
+    private LocalDateTime confirmedAt;
 
     private OrderState orderState;
     private List<OrderProduct> orderProducts;
 
     private Integer userId;
+    @JsonIgnore
+    private String paypalPaymentId;
 
     public Order() {
         this.orderProducts=new ArrayList<>();

@@ -3,69 +3,53 @@ package com.danilodev.ecommerce.backend.infraestructure.rest;
 import com.danilodev.ecommerce.backend.application.OrderService;
 import com.danilodev.ecommerce.backend.domain.model.Order;
 import com.danilodev.ecommerce.backend.domain.model.OrderState;
-import jakarta.persistence.EntityNotFoundException;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
+import com.danilodev.ecommerce.backend.domain.model.User;
+import com.danilodev.ecommerce.backend.domain.model.UserType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/orders")
-@CrossOrigin(origins = "http://localhost:4200")
-@Slf4j
 public class OrderController {
     private final OrderService orderService;
+    private final CurrentUser currentUser;
 
-    public OrderController(OrderService orderService) {
+    public OrderController(OrderService orderService, CurrentUser currentUser) {
         this.orderService = orderService;
+        this.currentUser = currentUser;
     }
 
     @PostMapping
-    public ResponseEntity<Order> save(@RequestBody Order order){
-        if(order.getOrderState().toString().equals(OrderState.CANCELLED.toString())){
-            order.setOrderState(OrderState.CANCELLED);
-        }else{
-            order.setOrderState(OrderState.CONFIRMED);
-        }
-        return ResponseEntity.ok(orderService.save(order));
+    public ResponseEntity<Order> save(@RequestBody Order order, Authentication authentication) {
+        return ResponseEntity.ok(orderService.create(order, currentUser.get(authentication).getId()));
     }
 
-    @PostMapping(value = "/update/state/order", consumes = "multipart/form-data" , produces = "application/json")
+    /** Solo ADMIN (ver SecurityConfig). */
+    @PostMapping(value = "/update/state/order", consumes = "multipart/form-data")
     public ResponseEntity<String> updateStateById(@RequestParam Integer id, @RequestParam String state) {
-        if (id == null) {
-            return ResponseEntity.badRequest().body("ID inválido o nulo");
-        }
-
-        try {
-            orderService.updateStateById(id, state);
-            return ResponseEntity.ok("Estado actualizado correctamente");
-        } catch (EntityNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Orden no encontrada");
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body("Estado inválido");
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error al actualizar estado");
-        }
+        orderService.updateState(id, OrderState.valueOf(state));
+        return ResponseEntity.ok("Estado actualizado correctamente");
     }
 
-
+    /** ADMIN ve todos los pedidos; USER solo los suyos. */
     @GetMapping
-    public ResponseEntity<Iterable<Order>> findAll(){
-        return ResponseEntity.ok(orderService.findAll());
+    public ResponseEntity<Iterable<Order>> findAll(Authentication authentication) {
+        User user = currentUser.get(authentication);
+        return ResponseEntity.ok(user.getUserType() == UserType.ADMIN
+                ? orderService.findAll() : orderService.findByUserId(user.getId()));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Order> findById(@PathVariable Integer id){
-        return ResponseEntity.ok(orderService.findById(id));
+    public ResponseEntity<Order> findById(@PathVariable Integer id, Authentication authentication) {
+        Order order = orderService.findById(id);
+        currentUser.requireOwnerOrAdmin(authentication, order.getUserId());
+        return ResponseEntity.ok(order);
     }
 
     @GetMapping("/by-user/{userId}")
-    public ResponseEntity<Iterable<Order>> findByOrderByUser(@PathVariable Integer userId) {
-        Iterable<Order> orders = orderService.findByUserId(userId);
-        return ResponseEntity.ok(orders);
+    public ResponseEntity<Iterable<Order>> findByUser(@PathVariable Integer userId, Authentication authentication) {
+        currentUser.requireOwnerOrAdmin(authentication, userId);
+        return ResponseEntity.ok(orderService.findByUserId(userId));
     }
-
-
 }

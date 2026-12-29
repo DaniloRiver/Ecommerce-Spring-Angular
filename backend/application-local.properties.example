@@ -1,0 +1,6 @@
+# Copiar como application-local.properties (ignorado por Git) y completar.
+spring.datasource.password=
+paypal.client.id=
+paypal.client.secret=
+# Clave en Base64 de 64 bytes como minimo: openssl rand -base64 64 (en una sola linea)
+app.jwt.secret=

@@ -15,7 +15,7 @@ public class CategoryService {
     }
 
     public Iterable<Category> findAll(){
-        return  iCategoryRepository.finAll();
+        return iCategoryRepository.finAll();
     }
 
     public Category findById(Integer id){

@@ -1,7 +1,7 @@
 package com.danilodev.ecommerce.backend.infraestructure.service;
 
-
 import com.danilodev.ecommerce.backend.application.UserService;
+import com.danilodev.ecommerce.backend.domain.exception.NotFoundException;
 import com.danilodev.ecommerce.backend.domain.model.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -19,7 +19,12 @@ public class CustomUserDetailService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User user = userService.findByEmail(username);
+        User user;
+        try {
+            user = userService.findByEmail(username);
+        } catch (NotFoundException e) {
+            throw new UsernameNotFoundException(e.getMessage());
+        }
         return org.springframework.security.core.userdetails.User
                 .builder()
                 .username(user.getEmail())

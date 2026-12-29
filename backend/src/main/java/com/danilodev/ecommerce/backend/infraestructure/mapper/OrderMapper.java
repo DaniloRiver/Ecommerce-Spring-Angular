@@ -16,6 +16,7 @@ public interface OrderMapper {
                     @Mapping(source = "dateCreated", target = "dateCreated"),
                     @Mapping(source = "orderProducts", target = "orderProducts"),
                     @Mapping(source = "orderState", target = "orderState"),
+                    @Mapping(source = "paypalPaymentId", target = "paypalPaymentId"),
                     @Mapping(source = "userEntity.id", target = "userId")
             }
     )

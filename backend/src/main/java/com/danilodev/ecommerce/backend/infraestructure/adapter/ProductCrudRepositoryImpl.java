@@ -4,6 +4,7 @@ import com.danilodev.ecommerce.backend.domain.model.Product;
 import com.danilodev.ecommerce.backend.domain.port.IProductRepository;
 import com.danilodev.ecommerce.backend.infraestructure.mapper.ProductMapper;
 import lombok.AllArgsConstructor;
+import com.danilodev.ecommerce.backend.domain.exception.NotFoundException;
 import org.springframework.stereotype.Repository;
 
 
@@ -31,14 +32,14 @@ public class ProductCrudRepositoryImpl implements IProductRepository {
     @Override
     public Product finById(Integer id) {
         return productMapper.toProduct(iProductCrudRepository.findById(id).orElseThrow(
-                ()->new RuntimeException("Producto con Id: "+id+" no se encuentra!")
+                ()->new NotFoundException("Producto con Id: "+id+" no se encuentra!")
         ));
     }
 
     @Override
     public void deleteById(Integer id) {
         iProductCrudRepository.findById(id).orElseThrow(
-                ()->new RuntimeException("Producto con Id: "+id+" no se encuentra!")
+                ()->new NotFoundException("Producto con Id: "+id+" no se encuentra!")
         );
         iProductCrudRepository.deleteById(id);
 
